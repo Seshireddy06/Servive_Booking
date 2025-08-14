@@ -46,7 +46,7 @@ void addBooking() {
 	cout << "Enter Phone: "; getline(cin, b.phone);
 	cout << "Enter Email: "; getline(cin, b.email);
 	b.vehicleNumber = promptNonEmpty("Enter Vehicle Number: ");
-	b.engineNumber = promptNonEmpty("Enter Engine Number: ");
+	b.vehicleType = chooseVehicleType();
 	b.serviceDate = promptValidDate("Enter Service Date (YYYY-MM-DD): ");
 
 	auto [stype, price] = chooseServiceType();
@@ -56,13 +56,13 @@ void addBooking() {
 	b.timeSlot = chooseTimeSlot();
 	b.status = "Pending";
 
-	// Prevent duplicate booking for same vehicle/engine/date/slot (case-insensitive vehicle/engine)
+	// Prevent duplicate booking for same vehicle/type/date/slot (case-insensitive vehicle)
 	for (const auto &existing : bookings) {
 		if (toLowercase(existing.vehicleNumber) == toLowercase(b.vehicleNumber)
-			&& toLowercase(existing.engineNumber) == toLowercase(b.engineNumber)
+			&& existing.vehicleType == b.vehicleType
 			&& existing.serviceDate == b.serviceDate
 			&& existing.timeSlot == b.timeSlot) {
-			cout << "\xE2\x9D\x8C Duplicate booking exists for this vehicle/engine at the same date and time slot. Not added.\n";
+			cout << "\xE2\x9D\x8C Duplicate booking exists for this vehicle at the same date and time slot. Not added.\n";
 			return;
 		}
 	}
@@ -72,7 +72,7 @@ void addBooking() {
 
 	cout << "\n\xE2\x9C\x85 Booking added successfully!\n";
 	cout << "ID: " << b.id << "\nOwner Name: " << b.ownerName << "\nVehicle Number: " << b.vehicleNumber
-		 << "\nEngine Number: " << b.engineNumber
+		 << "\nVehicle Type: " << b.vehicleType
 		 << "\nService Date: " << b.serviceDate << "\nTime Slot: " << b.timeSlot
 		 << "\nService Type: " << b.serviceType << "\nCost: Rs " << fixed << setprecision(2) << b.cost
 		 << "\nStatus: " << b.status << "\n";
@@ -105,8 +105,11 @@ void modifyBooking() {
             cout << "New Email [" << b.email << "]: ";
             getline(cin, input); if (!input.empty()) b.email = trimWhitespace(input);
 
-            cout << "New Engine Number [" << b.engineNumber << "]: ";
-            getline(cin, input); if (!input.empty()) b.engineNumber = trimWhitespace(input);
+            cout << "Change Vehicle Type? (y/N): ";
+            getline(cin, input);
+            if (!input.empty() && (input=="y" || input=="Y")) {
+                b.vehicleType = chooseVehicleType();
+            }
 
 			cout << "Change Service Type/Cost? (y/N): ";
 			getline(cin, input);
@@ -207,7 +210,7 @@ void viewAllBookings() {
 		cout << "ID: " << b.id
 			 << "\nOwner Name:	 " << b.ownerName
 			 << "\nVehicle Number: " << b.vehicleNumber
-			 << "\nEngine Number: " << b.engineNumber
+			 << "\nVehicle Type: " << b.vehicleType
 			 << "\nService Date: " << b.serviceDate
 			 << "\nTime Slot: " << b.timeSlot
 			 << "\nService Type: " << b.serviceType
@@ -262,7 +265,7 @@ void filterByStatus() {
         if (normalizeStatus(b.status) == wanted) {
 			cout << "ID: " << b.id << " | " << b.ownerName
                  << " | " << b.vehicleNumber
-                 << " | Engine: " << b.engineNumber
+                 << " | Vehicle Type: " << b.vehicleType
 				 << " | " << b.serviceDate
 				 << " | Rs " << b.cost << "\n";
 			any = true;

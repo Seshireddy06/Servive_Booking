@@ -64,6 +64,20 @@ string todayISO() {
 	return string(buf);
 }
 
+string chooseVehicleType() {
+	cout << "\nSelect Vehicle Type:\n";
+	cout << "1. 2-Wheeler (Bike/Scooter)\n";
+	cout << "2. 4-Wheeler (Car/SUV)\n";
+	cout << "Enter choice: ";
+	int c; cin >> c; doFlushLine();
+	switch (c) {
+		case 1: return "2-Wheeler";
+		case 2: return "4-Wheeler";
+		default: cout << "Invalid choice. Defaulting to 2-Wheeler.\n";
+				 return "2-Wheeler";
+	}
+}
+
 pair<string,double> chooseServiceType() {
 	cout << "\nSelect Service Type:\n";
 	cout << "1. General Service - Rs 2000\n";

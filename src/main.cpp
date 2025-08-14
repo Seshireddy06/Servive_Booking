@@ -6,6 +6,34 @@
 
 using namespace std;
 
+/**
+ * @brief Main entry point for the Vehicle Service Booking System
+ * 
+ * Initializes the application by loading existing booking data from persistent
+ * storage, then presents an interactive menu-driven interface for managing
+ * vehicle service bookings. The application runs continuously until the user
+ * chooses to exit.
+ * 
+ * @return 0 on successful completion
+ * 
+ * @note Loads bookings from "bookings.txt" on startup
+ * @note Provides 12 menu options for different booking operations
+ * @note Handles invalid menu choices gracefully
+ * @note Uses flushLine() to safely mix numeric and string input
+ * @note Automatically saves data changes to persistent storage
+ * 
+ * @see addBooking()
+ * @see modifyBooking()
+ * @see cancelBooking()
+ * @see searchBooking()
+ * @see sortBookingsByDate()
+ * @see viewAllBookings()
+ * @see updateStatus()
+ * @see viewUpcomingServices()
+ * @see filterByStatus()
+ * @see filterByCost()
+ * @see revenueReport()
+ */
 int main() {
 	loadFromFile();
 	int choice;
