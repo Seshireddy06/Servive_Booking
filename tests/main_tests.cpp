@@ -7,6 +7,7 @@
 #include "../src/Utilities.h"
 #include "../src/Booking.h"
 #include "../src/Persistence.h"
+#include "../src/CoreFeatures.h"
 
 using namespace std;
 
@@ -98,6 +99,85 @@ static void test_persistence_roundtrip() {
 	remove(tempPath.c_str());
 }
 
+// ---------------- Additional tests ----------------
+
+/**
+ * @brief Tests dateLess and daysBetween utility functions
+ */
+static void test_date_utils() {
+	assert(dateLess("2025-01-01", "2025-01-02"));
+	assert(!dateLess("2025-01-02", "2025-01-01"));
+	assert(daysBetween("2025-01-01", "2025-01-08") == 7);
+	assert(daysBetween("2025-01-08", "2025-01-01") == -7);
+}
+
+/**
+ * @brief Ensures todayISO() returns a valid YYYY-MM-DD formatted date
+ */
+static void test_todayISO_format() {
+	const string t = todayISO();
+	assert(t.size() == 10);
+	assert(t[4] == '-' && t[7] == '-');
+	assert(isValidDate(t));
+}
+
+/**
+ * @brief Verifies that loadFromFile() deduplicates bookings with same key
+ *        (vehicleNumber, vehicleType, serviceDate, timeSlot)
+ */
+static void test_persistence_deduplication() {
+	bookings.clear();
+	bookingCounter = 1;
+	const string tempPath = "bookings_dup.txt";
+
+	// Manually write duplicate lines (different IDs) with same dedup key
+	{
+		ofstream out(tempPath);
+		out << "5|Bob|999|b@x.com|KA02CD5678|4-Wheeler|2025-02-10|General Service|10:00-11:00|Pending|3000\n";
+		out << "9|Bob|999|b@x.com|KA02CD5678|4-Wheeler|2025-02-10|General Service|10:00-11:00|Pending|3000\n";
+	}
+
+	loadFromFile(tempPath);
+	assert(bookings.size() == 1);
+	assert(bookings[0].id == 5); // keeps first occurrence
+	assert(bookingCounter == 6);
+
+	bookings.clear();
+	bookingCounter = 1;
+	remove(tempPath.c_str());
+}
+
+/**
+ * @brief Tests that sortBookingsByDate() orders bookings chronologically
+ */
+static void test_sort_by_date() {
+	bookings.clear();
+	bookingCounter = 1;
+
+	Booking b1{1, "U1", "", "", "KA01", "2-Wheeler", "2025-03-01", "S", "09:00-10:00", "Pending", 0.0};
+	Booking b2{2, "U2", "", "", "KA02", "4-Wheeler", "2025-01-15", "S", "09:00-10:00", "Pending", 0.0};
+	Booking b3{3, "U3", "", "", "KA03", "2-Wheeler", "2025-02-10", "S", "09:00-10:00", "Pending", 0.0};
+	bookings = {b1, b2, b3};
+
+	sortBookingsByDate();
+	assert(bookings[0].serviceDate == "2025-01-15");
+	assert(bookings[1].serviceDate == "2025-02-10");
+	assert(bookings[2].serviceDate == "2025-03-01");
+
+	// Clean up the file written by sort (default path)
+	remove("bookings.txt");
+}
+
+/**
+ * @brief Tests leap year edge cases for isValidDate()
+ */
+static void test_leap_year_validation() {
+	assert(isValidDate("2024-02-29"));  // leap year
+	assert(!isValidDate("2023-02-29")); // not a leap year
+	assert(isValidDate("2000-02-29"));  // century leap year
+	assert(!isValidDate("1900-02-29")); // century non-leap year
+}
+
 /**
  * @brief Main test runner function
  * 
@@ -118,8 +198,12 @@ int main() {
 	test_trim_and_normalize_status();
 	test_is_valid_date();
 	test_persistence_roundtrip();
+	// New tests
+	test_date_utils();
+	test_todayISO_format();
+	test_persistence_deduplication();
+	test_sort_by_date();
+	test_leap_year_validation();
 	cout << "All tests passed\n";
 	return 0;
 }
-
-

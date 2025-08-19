@@ -28,7 +28,24 @@ static std::string promptNonEmpty(const std::string &label) {
 	}
 }
 
+// Validate owner name contains only letters (A-Z, a-z) and spaces
+static bool isAlphabeticName(const std::string &name) {
+	if (name.empty()) return false;
+	for (unsigned char ch : name) {
+		if (!((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || ch == ' ')) {
+			return false;
+		}
+	}
+	return true;
+}
 
+static std::string promptAlphabeticName(const std::string &label) {
+	while (true) {
+		std::string value = promptNonEmpty(label);
+		if (isAlphabeticName(value)) return value;
+		std::cout << "Owner name must contain only letters (A-Z) and spaces. Please try again.\n";
+	}
+}
 
 static std::string promptValidDate(const std::string &label) {
 	while (true) {
@@ -42,7 +59,8 @@ void addBooking() {
 	Booking b;
 	b.id = bookingCounter++;
 
-	b.ownerName = promptNonEmpty("Enter Owner Name: ");
+	// Owner name must be alphabetic (letters and spaces only)
+	b.ownerName = promptAlphabeticName("Enter Owner Name: ");
 	cout << "Enter Phone: "; getline(cin, b.phone);
 	cout << "Enter Email: "; getline(cin, b.email);
 	b.vehicleNumber = promptNonEmpty("Enter Vehicle Number: ");
@@ -77,19 +95,15 @@ void addBooking() {
 		 << "\nService Type: " << b.serviceType << "\nCost: Rs " << fixed << setprecision(2) << b.cost
 		 << "\nStatus: " << b.status << "\n";
 }
-
 void modifyBooking() {
 	int id;
 	cout << "Enter Booking ID to modify: ";
 	cin >> id; flushLine();
-
 	for (auto &b : bookings) {
 		if (b.id == id) {
 			cout << "Editing booking for " << b.ownerName << " (Vehicle " << b.vehicleNumber << ")\n";
 			cout << "Leave blank to keep current value.\n";
-
             string input;
-
             cout << "New Service Date (YYYY-MM-DD) [" << b.serviceDate << "]: ";
             getline(cin, input); if (!input.empty()) {
                 if (isValidDate(input)) {
@@ -98,7 +112,6 @@ void modifyBooking() {
                     cout << "Invalid date ignored. Keeping existing date.\n";
                 }
             }
-
             cout << "New Phone [" << b.phone << "]: ";
             getline(cin, input); if (!input.empty()) b.phone = trimWhitespace(input);
 
@@ -110,7 +123,6 @@ void modifyBooking() {
             if (!input.empty() && (input=="y" || input=="Y")) {
                 b.vehicleType = chooseVehicleType();
             }
-
 			cout << "Change Service Type/Cost? (y/N): ";
 			getline(cin, input);
 			if (!input.empty() && (input=="y" || input=="Y")) {
@@ -118,13 +130,11 @@ void modifyBooking() {
 				b.serviceType = stype;
 				b.cost = price;
 			}
-
 			cout << "Change Time Slot? (y/N): ";
 			getline(cin, input);
 			if (!input.empty() && (input=="y" || input=="Y")) {
 				b.timeSlot = chooseTimeSlot();
 			}
-
 			saveToFile();
 			cout << "\xE2\x9C\x85 Booking updated!\n";
 			return;
@@ -132,12 +142,10 @@ void modifyBooking() {
 	}
 	cout << "\xE2\x9D\x8C Booking not found.\n";
 }
-
 void cancelBooking() {
 	int id;
 	cout << "Enter Booking ID to cancel: ";
 	cin >> id; flushLine();
-
 	auto it = remove_if(bookings.begin(), bookings.end(),
 						[&](const Booking &b){ return b.id == id; });
 	if (it != bookings.end()) {
@@ -148,11 +156,9 @@ void cancelBooking() {
 		cout << "\xE2\x9D\x8C Booking not found.\n";
 	}
 }
-
 void searchBooking() {
 	cout << "Search by (1) Vehicle Number or (2) Booking ID? ";
 	int c; cin >> c; flushLine();
-
 	bool found = false;
 	if (c == 1) {
 		string vnum;
@@ -190,7 +196,6 @@ void searchBooking() {
 	}
 	if (!found) cout << "\xE2\x9D\x8C Booking not found.\n";
 }
-
 void sortBookingsByDate() {
 	sort(bookings.begin(), bookings.end(),
 		[](const Booking &a, const Booking &b){
@@ -199,7 +204,6 @@ void sortBookingsByDate() {
 	saveToFile();
 	cout << "\xE2\x9C\x85 Bookings sorted by service date.\n";
 }
-
 void viewAllBookings() {
 	if (bookings.empty()) {
 		cout << "No bookings found.\n";
@@ -219,7 +223,6 @@ void viewAllBookings() {
 			 << "\n";
 	}
 }
-
 void updateStatus() {
 	int id;
 	cout << "Enter Booking ID to update status: ";
@@ -237,7 +240,6 @@ void updateStatus() {
 	}
 	cout << "\xE2\x9D\x8C Booking not found.\n";
 }
-
 void viewUpcomingServices() {
 	string today = todayISO();
 	bool any = false;
@@ -255,7 +257,6 @@ void viewUpcomingServices() {
 	}
 	if (!any) cout << "No upcoming services in the next 7 days.\n";
 }
-
 void filterByStatus() {
     cout << "Enter status to filter (Pending/In Service/Completed/Cancelled): ";
     string s; getline(cin, s);
@@ -273,7 +274,6 @@ void filterByStatus() {
 	}
 	if (!any) cout << "No bookings with status: " << s << "\n";
 }
-
 void filterByCost() {
 	double limit; char mode;
 	cout << "Enter cost limit (Rs): ";
@@ -294,7 +294,6 @@ void filterByCost() {
 	}
 	if (!any) cout << "No bookings matched that filter.\n";
 }
-
 void revenueReport() {
     double total = 0;
     int countCompleted = 0;
@@ -307,4 +306,3 @@ void revenueReport() {
     cout << "\n\xF0\x9F\x92\xB0 Completed services: " << countCompleted
          << " | Total Revenue: Rs " << fixed << setprecision(2) << total << "\n";
 }
-

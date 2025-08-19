@@ -76,8 +76,7 @@ string chooseVehicleType() {
 		default: cout << "Invalid choice. Defaulting to 2-Wheeler.\n";
 				 return "2-Wheeler";
 	}
-}
-
+} 
 pair<string,double> chooseServiceType() {
 	cout << "\nSelect Service Type:\n";
 	cout << "1. General Service - Rs 2000\n";
@@ -89,7 +88,6 @@ pair<string,double> chooseServiceType() {
 	cout << "7. Other (enter manually)\n";
 	cout << "Enter choice: ";
 	int c; cin >> c; doFlushLine();
-
 	switch (c) {
 		case 1: return {"General Service", 2000};
 		case 2: return {"Tyre Replacement", 5000};
@@ -107,7 +105,6 @@ pair<string,double> chooseServiceType() {
 				 return {"General Service", 2000};
 	}
 }
-
 string chooseTimeSlot() {
 	cout << "\nSelect Time Slot:\n";
 	cout << "1. 09:00 - 10:00\n";
@@ -117,7 +114,7 @@ string chooseTimeSlot() {
 	cout << "5. 15:00 - 16:00\n";
 	cout << "Enter choice: ";
 	int c; cin >> c; doFlushLine();
-	switch (c) {
+	switch (c) { 
 		case 1: return "09:00-10:00";
 		case 2: return "10:00-11:00";
 		case 3: return "11:00-12:00";
@@ -127,7 +124,6 @@ string chooseTimeSlot() {
 				 return "09:00-10:00";
 	}
 }
-
 // ---------------- Validation & text helpers (for testing) ----------------
 string trimWhitespace(const string &input) {
 	const char *whitespace = " \t\n\r\f\v";

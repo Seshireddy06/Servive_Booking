@@ -4,6 +4,8 @@
 #include <utility>
 #include <ctime>
 
+using namespace std;
+
 /**
  * @brief Clears the input buffer after numeric input to prevent mixing with getline
  * 
